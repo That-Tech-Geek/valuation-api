@@ -159,3 +159,63 @@ A release candidate is eligible for human review only when all are true:
 | 2026-12-08 | feature `ac93f57` | Added this release plan and linked it from README | Documentation committed; no PR/push workflow run returned for this head; Vercel status pending |
 
 Update this evidence log on every subsequent review. Never overwrite a previous result; append a new dated row and retain the tested commit SHA and workflow/artifact links.
+
+---
+
+## 7. Superseding audit — 2026-12-08
+
+This section supersedes stale head-SHA and workflow-run statements above. The earlier findings remain part of the historical evidence trail.
+
+### Current pull request and base state
+
+- PR #17 remains **open, draft and unmerged**.
+- Audited feature head before this addendum: `c0aba1b82e2f3bda8f009085e2fd81b26e49fe83`; main: `816bdaa819ba6e99c3f36bd89340ed7682df8fed`.
+- GitHub compare reports the feature branch is diverged, **27 commits ahead and 3 behind** main. Merge base is `a6392812dde3789f6ca21d076417bcbd66263f94`.
+- The three main-side commits since the merge base are `6bc61db` (security/release hardening), `4c5ef23` (Python 3.9 wheel and PyPI retry handling), and `816bdaa` (full-history release-tag ancestry validation). Reconcile these changes explicitly before attempting release eligibility or a candidate version bump.
+- Candidate Cargo and Python package versions are both `0.1.1`, equal to main. A release candidate must use a coordinated version greater than main (currently at least `0.1.2`) after reconciliation.
+- The feature branch has no `Cargo.lock`; ingestion dependencies and the maturin build dependency are range-constrained rather than fully locked.
+
+### Exact-head workflow evidence
+
+- GitHub created PR-targeted runs on `c0aba1b82e2f3bda8f009085e2fd81b26e49fe83`: [Automated PR review #48102132685](https://github.com/That-Tech-Geek/valuation-api/actions/runs/48102132685) and [Eligible PR auto-merge #48102130442](https://github.com/That-Tech-Geek/valuation-api/actions/runs/48102130442). Both ended with `startup_failure`; their run-job endpoints returned no jobs, so there are no step logs from which to infer a more specific cause.
+- The workflows are reported as active, so this is not evidence that they are disabled. It is also not evidence that they passed.
+- No `CI` / `Quality, scope and performance gates` run was found for the current feature head. The Vercel status is successful, but it is not a Rust/Python CI result.
+- Main CI #141 is green on main SHA `816bdaa...` only. Its measured 1,000-row fixture result remains startup 27.877 ms, single p95 0.318 ms, batch p95 2.441 ms, peak RSS 22.398 MiB. See [run #141](https://github.com/That-Tech-Geek/valuation-api/actions/runs/48069073560) and [benchmark artifact](https://github.com/That-Tech-Geek/valuation-api/actions/runs/48069073560/artifacts/16172830342). Do not attribute those results to PR #17.
+- Historical PR CI run [#42806762044](https://github.com/That-Tech-Geek/valuation-api/actions/runs/42806762044) passed Rust fmt/tests/Clippy, release build, Docker build and the 8-test Python wheel suite at its older SHA, then failed its old HTTP benchmark because it looked for row count in the wrong readiness response field. Another older run [#42806423044](https://github.com/That-Tech-Geek/valuation-api/actions/runs/42806423044) failed Rust formatting. These old runs are regression history, not validation of the current source.
+
+### Trusted release controls
+
+- The trusted workflow definition on main still contains an owner-authored PR bypass that sets approval true without an exact-head maintainer review. It later invokes `gh pr merge --squash` when its other gates pass. The PR being draft currently prevents the job's main gate from running, but draft status is not an adequate permanent policy.
+- Main's trusted `scripts/release_eligibility.py` does **not** allow `.dockerignore`, `Dockerfile` or `compose.yaml`; the feature branch's own allowlist cannot change the trusted copy used by `pull_request_target`. This is a release-scope blocker until main policy is safely updated by a maintainer or those files are handled via an approved scope policy.
+- The repository branch-protection/ruleset API could not be read by this integration (HTTP 403). Therefore required reviews, branch freshness and required checks are **not verified** here.
+- Do not mark this PR ready for review while these trusted-policy blockers exist. Do not enable auto-merge. Any required change to trusted `main` must be a deliberate maintainer action, not an attempted workaround from this unmerged feature branch.
+
+### Current code-level release blockers
+
+1. **DCF input domain:** `src/dcf.rs` flags and clamps terminal growth to WACC minus one percentage point when terminal growth is greater than or equal to WACC, then floors the spread at 0.0001. This hides an invalid Gordon-growth assumption behind a numeric result. Direct Python binding calls also lack a validation boundary for non-finite values, invalid rates and non-positive shares. Define a typed error contract, test Rust and Python, then implement; do not silently clamp invalid inputs.
+2. **Snapshot publication:** `ingestion/fetch.py` replaces the Parquet file and writes the manifest separately. A process interruption between those operations can leave a mismatched pair. The runtime reload's in-memory swap is conditional on successful load, but does not make this two-file on-disk publication crash-atomic. A generation directory + checksum + fsync + atomic active-generation pointer and fault-injection tests remain required.
+3. **Provider mapping:** NWC handling rejects missing values and has synthetic regression fixtures, but those fixtures do not prove that each provider label has the intended meaning across real statements, fiscal periods and issuer types.
+4. **API parity/errors:** There is no exact-candidate proof of parity across Rust, Python, single HTTP JSON, batch HTTP JSON and Arrow; nor complete HTTP error/reload rollback integration coverage.
+5. **Container:** Feature CI declares a Docker build, but no completed run on the current candidate and no non-root/read-only runtime smoke test are evidenced.
+6. **Performance claims:** The engine remains scalar; SIMD has not been implemented or benchmarked. No SIMD claim is justified.
+7. **Reproducibility:** No committed Cargo lockfile and no full Python dependency lock/constraints file are present.
+
+### Benchmark gate improvement in this revision
+
+The benchmark now uses a deterministic, independent FCFF/Gordon-growth oracle corresponding to `scripts/create_fixture.py`. It checks the ticker/order, date, currency, flags and all displayed numeric outputs for the single endpoint and **every row of every measured batch**. It also:
+- selects an ephemeral local port by default, with explicit host/port overrides;
+- validates warm-up and measured responses, rather than only checking response cardinality;
+- reports nearest-rank p50/p95/p99, startup and peak RSS;
+- records commit SHA, fixture SHA-256, runner OS/architecture/Python version, warm-up and sample counts, and measurement methodology;
+- guarantees child-process cleanup on success or failure.
+
+The isolated local test file `tests/test_benchmark_api.py` passed **11 tests**, and Python byte-compilation passed for the benchmark and test modules in the available environment. This is not a Rust/API integration test, not a benchmark run, and not CI evidence. Candidate CI must still run the full suite and benchmark on the exact commit SHA.
+
+### Environment and validation boundary
+
+The attempt to clone the repository failed because this execution environment could not resolve `github.com`. This runtime has Python 3.13 and pytest, but no Cargo, rustc, Docker, Maturin or PyArrow. Consequently this session could not execute Rust formatting/tests/Clippy, build the Rust binary/wheel/container, generate the Parquet fixture, or run the live HTTP benchmark. No such test is claimed as passed.
+
+### Release decision
+
+**HOLD.** Keep PR #17 draft and unmerged. Next release-readiness cycle must start by reconciling the 3 main-side commits, repairing trusted approval/scope policy on main through the maintainer-controlled process, and obtaining a real candidate CI run. Then address DCF validation and crash-safe snapshot publication with code plus tests. Only after those changes pass exact-head CI, packaging, audits, container runtime smoke tests, financial-oracle benchmark, and human review should the PR be considered ready. No merge, tag, package publication, deployment, secret change or production action was performed in this audit.
+

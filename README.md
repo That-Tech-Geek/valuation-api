@@ -80,7 +80,7 @@ pytest -q
 
 ## Release readiness
 
-The evidence-based release gates, test matrix, durability requirements and candidate checklist are maintained in [docs/release-readiness-plan.md](docs/release-readiness-plan.md). A passing main-branch CI run is not evidence that an unmerged feature-branch commit passed; the plan records results by exact commit SHA.
+The evidence-based release gates, test matrix, durability requirements and candidate checklist are maintained in [docs/release-readiness-plan.md](docs/release-readiness-plan.md). A passing main-branch CI run is not evidence that an unmerged feature-branch commit passed; the plan records results by exact commit SHA. The benchmark gate now includes fixture-level DCF oracle checks for every returned row; see the latest audit addendum for the exact local-test and CI evidence boundary.
 
 ## Publishing to PyPI
 

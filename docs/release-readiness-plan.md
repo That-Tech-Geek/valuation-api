@@ -113,6 +113,7 @@ Status values: **Implemented** = code exists; **Tested** = automated test exists
 7. Reconcile trusted `main` release eligibility allowlists with the PR's intentional `.dockerignore`, `Dockerfile`, and `compose.yaml` additions. A PR must not be able to authorize its own trusted gate by changing the untrusted branch's copy.
 8. Bump Cargo and Python package versions together to a higher stable SemVer than the target base. Current candidate is 0.1.1 while main is already 0.1.1; a release requires a higher version after the base is reconciled.
 9. Keep PR #17 draft until exact-head checks and human review are complete. Do not enable auto-merge or publish as part of this plan.
+10. The trusted main-branch auto-merge workflow currently treats owner-authored PRs as pre-authorized and skips the exact-head maintainer-review check; it can later enable squash auto-merge after its other gates. Draft status is therefore the current safety latch. Before any future ready-for-review transition, change the trusted policy so owner-authored PRs also require explicit approval on the exact head, or remove automatic merge entirely.
 
 ## 4. Test matrix to add
 

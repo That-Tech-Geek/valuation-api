@@ -78,13 +78,17 @@ maturin develop --release
 pytest -q
 ```
 
+## Release readiness
+
+The evidence-based release gates, test matrix, durability requirements and candidate checklist are maintained in [docs/release-readiness-plan.md](docs/release-readiness-plan.md). A passing main-branch CI run is not evidence that an unmerged feature-branch commit passed; the plan records results by exact commit SHA.
+
 ## Publishing to PyPI
 
 A release workflow automatically builds and publishes a new version after a meaningful, versioned product change is merged to `main`, the main CI/performance gate passes, and Vercel reports a successful production deployment.
 
 The workflow requires the `pypi` GitHub Actions environment and its `PYPI_TOKEN` secret. Prefer a project-scoped PyPI token, or migrate to PyPI Trusted Publishing before the first public release. Never commit credentials.
 
-Both `Cargo.toml` and `pyproject.toml` must use the same higher stable SemVer version. PyPI releases are immutable; increment the version for each release.
+Both `Cargo.toml` and `pyproject.toml` must use the same higher stable SemVer version. PyPI releases are immutable; increment the version for each subsequent release.
 
 **First publication is not yet verified.** Confirm that the intended PyPI project name `valuation` is available and that the `pypi` environment secret is configured before the first publication attempt.
 

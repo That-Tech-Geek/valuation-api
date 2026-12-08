@@ -155,5 +155,6 @@ A release candidate is eligible for human review only when all are true:
 | 2026-12-08 | feature `9b9abdf` | NWC, cash bridge, DCF snapshot source inspection | Implemented; candidate CI verification pending |
 | 2026-12-08 | feature `9b9abdf` | DCF kernel and ingestion writer inspection | DCF domain validation incomplete; Parquet/manifest publication not crash-atomic |
 | 2026-12-08 | local environment | Attempted public git clone for local test execution | Blocked by DNS resolution; no local tests claimed |
+| 2026-12-08 | feature `ac93f57` | Added this release plan and linked it from README | Documentation committed; no PR/push workflow run returned for this head; Vercel status pending |
 
 Update this evidence log on every subsequent review. Never overwrite a previous result; append a new dated row and retain the tested commit SHA and workflow/artifact links.

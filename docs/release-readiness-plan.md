@@ -219,3 +219,12 @@ The attempt to clone the repository failed because this execution environment co
 
 **HOLD.** Keep PR #17 draft and unmerged. Next release-readiness cycle must start by reconciling the 3 main-side commits, repairing trusted approval/scope policy on main through the maintainer-controlled process, and obtaining a real candidate CI run. Then address DCF validation and crash-safe snapshot publication with code plus tests. Only after those changes pass exact-head CI, packaging, audits, container runtime smoke tests, financial-oracle benchmark, and human review should the PR be considered ready. No merge, tag, package publication, deployment, secret change or production action was performed in this audit.
 
+### 2026-12-08 follow-up — benchmark commit and exact-head check
+
+- Benchmark implementation and its regression tests were committed as `d61456d622d605a34aff98a479642441f16de537` ([commit](https://github.com/That-Tech-Geek/valuation-api/commit/d61456d622d605a34aff98a479642441f16de537)).
+- The local source files were checked against the GitHub blob IDs for both committed paths; `python -m py_compile` succeeded and `pytest` reported **11 passed** for `tests/test_benchmark_api.py`.
+- Those 11 tests cover pinned oracle values, percentile behavior, single-row financial-output validation, all-row batch validation, missing/reordered rows, non-object JSON, and a corrupted later-row valuation.
+- On exact head `d61456d...`, GitHub again created [auto-merge run #48105898737](https://github.com/That-Tech-Geek/valuation-api/actions/runs/48105898737) and [automated-review run #48105895584](https://github.com/That-Tech-Geek/valuation-api/actions/runs/48105895584); both concluded `startup_failure` with no job records. No CI / quality-and-benchmark run was present for this SHA. The only commit status is the successful Vercel context.
+- The branch comparison after this commit is 28 ahead / 3 behind main, still diverged from merge base `a6392812...`. The code change does not alter the three-commit base-reconciliation requirement.
+- The source and test files are locally syntax-checked and unit-tested; the Rust build, wheel build, container build, integration/API benchmark and candidate CI remain **not run** on this SHA.
+
